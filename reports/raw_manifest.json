@@ -1,0 +1,62 @@
+{
+  "inspection_timestamp_utc": "2026-10-27T12:43:01.190033+00:00",
+  "files": {
+    "session_raw.csv": {
+      "size_bytes": 165577731,
+      "row_count": 903653,
+      "column_count": 25,
+      "columns": [
+        "fullVisitorId",
+        "visitId",
+        "visitNumber",
+        "visitStartTime",
+        "session_date",
+        "deviceCategory",
+        "operatingSystem",
+        "browser",
+        "country",
+        "region",
+        "city",
+        "source",
+        "medium",
+        "campaign",
+        "keyword",
+        "isTrueDirect",
+        "total_visits",
+        "total_hits",
+        "total_pageviews",
+        "total_time_on_site",
+        "is_bounce",
+        "is_new_visit",
+        "total_transactions",
+        "transaction_revenue",
+        "has_purchased"
+      ]
+    },
+    "events_raw.csv": {
+      "size_bytes": 594980986,
+      "row_count": 4153675,
+      "column_count": 18,
+      "columns": [
+        "fullVisitorId",
+        "visitId",
+        "visitStartTime",
+        "session_date",
+        "hitNumber",
+        "time_surpassed_ms",
+        "hit_type",
+        "isEntrance",
+        "isExit",
+        "pagePath",
+        "pageTitle",
+        "action_type",
+        "checkout_step",
+        "checkout_option",
+        "transaction_id",
+        "eventCategory",
+        "eventAction",
+        "eventLabel"
+      ]
+    }
+  }
+}
