@@ -1,4 +1,3 @@
-
 from pathlib import Path
 from datetime import datetime, timezone
 import csv
@@ -8,13 +7,19 @@ PROJECT_DIR = Path(__file__).resolve().parent
 DATA_DIR = PROJECT_DIR / "data" / "raw"
 REPORT_PATH = PROJECT_DIR / "reports" / "raw_manifest.json"
 
+# Automatically discover CSV files
+files = sorted(DATA_DIR.glob("*.csv"))
+
+if not files:
+    raise FileNotFoundError(f"No CSV files found in {DATA_DIR}")
+
 manifest = {
     "inspection_timestamp_utc": datetime.now(timezone.utc).isoformat(),
     "files": {}
 }
 
-for filename in ["session_raw.csv", "events_raw.csv"]:
-    path = DATA_DIR / filename
+for path in files:
+    filename = path.name
     size_bytes = path.stat().st_size
 
     print(f"\n{'=' * 60}")
@@ -30,6 +35,7 @@ for filename in ["session_raw.csv", "events_raw.csv"]:
 
         print("\nFirst 3 rows:")
         sample_rows = []
+
         for _, row in zip(range(3), reader):
             print(row)
             sample_rows.append(row)
@@ -50,4 +56,5 @@ REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
 with REPORT_PATH.open("w", encoding="utf-8") as f:
     json.dump(manifest, f, indent=2)
 
-print(f"\nManifest saved to: {REPORT_PATH}")
+print(f"\nInspected {len(files)} CSV files.")
+print(f"Manifest saved to: {REPORT_PATH}")

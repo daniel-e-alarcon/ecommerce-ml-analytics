@@ -1,61 +1,119 @@
 {
-  "inspection_timestamp_utc": "2026-10-27T12:43:01.190033+00:00",
+  "inspection_timestamp_utc": "2026-10-29T11:48:14.640523+00:00",
   "files": {
-    "session_raw.csv": {
-      "size_bytes": 165577731,
-      "row_count": 903653,
-      "column_count": 25,
+    "olist_customers_dataset.csv": {
+      "size_bytes": 9033957,
+      "row_count": 99441,
+      "column_count": 5,
       "columns": [
-        "fullVisitorId",
-        "visitId",
-        "visitNumber",
-        "visitStartTime",
-        "session_date",
-        "deviceCategory",
-        "operatingSystem",
-        "browser",
-        "country",
-        "region",
-        "city",
-        "source",
-        "medium",
-        "campaign",
-        "keyword",
-        "isTrueDirect",
-        "total_visits",
-        "total_hits",
-        "total_pageviews",
-        "total_time_on_site",
-        "is_bounce",
-        "is_new_visit",
-        "total_transactions",
-        "transaction_revenue",
-        "has_purchased"
+        "customer_id",
+        "customer_unique_id",
+        "customer_zip_code_prefix",
+        "customer_city",
+        "customer_state"
       ]
     },
-    "events_raw.csv": {
-      "size_bytes": 594980986,
-      "row_count": 4153675,
-      "column_count": 18,
+    "olist_geolocation_dataset.csv": {
+      "size_bytes": 61273883,
+      "row_count": 1000163,
+      "column_count": 5,
       "columns": [
-        "fullVisitorId",
-        "visitId",
-        "visitStartTime",
-        "session_date",
-        "hitNumber",
-        "time_surpassed_ms",
-        "hit_type",
-        "isEntrance",
-        "isExit",
-        "pagePath",
-        "pageTitle",
-        "action_type",
-        "checkout_step",
-        "checkout_option",
-        "transaction_id",
-        "eventCategory",
-        "eventAction",
-        "eventLabel"
+        "geolocation_zip_code_prefix",
+        "geolocation_lat",
+        "geolocation_lng",
+        "geolocation_city",
+        "geolocation_state"
+      ]
+    },
+    "olist_order_items_dataset.csv": {
+      "size_bytes": 15438671,
+      "row_count": 112650,
+      "column_count": 7,
+      "columns": [
+        "order_id",
+        "order_item_id",
+        "product_id",
+        "seller_id",
+        "shipping_limit_date",
+        "price",
+        "freight_value"
+      ]
+    },
+    "olist_order_payments_dataset.csv": {
+      "size_bytes": 5777138,
+      "row_count": 103886,
+      "column_count": 5,
+      "columns": [
+        "order_id",
+        "payment_sequential",
+        "payment_type",
+        "payment_installments",
+        "payment_value"
+      ]
+    },
+    "olist_order_reviews_dataset.csv": {
+      "size_bytes": 14451670,
+      "row_count": 99224,
+      "column_count": 7,
+      "columns": [
+        "review_id",
+        "order_id",
+        "review_score",
+        "review_comment_title",
+        "review_comment_message",
+        "review_creation_date",
+        "review_answer_timestamp"
+      ]
+    },
+    "olist_orders_dataset.csv": {
+      "size_bytes": 17654914,
+      "row_count": 99441,
+      "column_count": 8,
+      "columns": [
+        "order_id",
+        "customer_id",
+        "order_status",
+        "order_purchase_timestamp",
+        "order_approved_at",
+        "order_delivered_carrier_date",
+        "order_delivered_customer_date",
+        "order_estimated_delivery_date"
+      ]
+    },
+    "olist_products_dataset.csv": {
+      "size_bytes": 2379446,
+      "row_count": 32951,
+      "column_count": 9,
+      "columns": [
+        "product_id",
+        "product_category_name",
+        "product_name_lenght",
+        "product_description_lenght",
+        "product_photos_qty",
+        "product_weight_g",
+        "product_length_cm",
+        "product_height_cm",
+        "product_width_cm"
+      ]
+    },
+    "olist_sellers_dataset.csv": {
+      "size_bytes": 174703,
+      "row_count": 3095,
+      "column_count": 4,
+      "columns": [
+        "seller_id",
+        "seller_zip_code_prefix",
+        "seller_city",
+        "seller_state"
+      ]
+    },
+    "product_category_name_translation.csv": {
+      "size_bytes": 2613,
+      "row_count": 71,
+      "column_count": 2,
+      "columns": [
+        "product_category_name",
+        "product_category_name_english"
       ]
     }
   }
