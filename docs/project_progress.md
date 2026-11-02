@@ -10,3 +10,24 @@ Missing delivery timestamps and product attributes require consideration during 
 
 **Outstanding:** Investigate duplicate implications for joins, validate relational and temporal consistency, and assess prediction feasibility. No records have been modified or excluded.
 
+### Relational integrity 
+
+Validated nine direct relationships across the Olist tables using `sql/02_relational_integrity.sql`.
+
+All six core transactional relationships had zero unmatched records. Supplementary lookup relationships had unmatched records: customers–geolocation (278), sellers–geolocation (7), and products–category translations (623).
+
+Order items, payments, and reviews exhibit one-to-many relationships with orders. The reviews table contains 789 repeated review IDs, accounting for 814 additional occurrences. Geolocation ZIP prefixes are nonunique, so direct joins require care to prevent row multiplication.
+
+**Conclusion:** No critical relational-integrity problems were identified for the proposed analysis. Lookup coverage and join cardinality must be considered when constructing the analytical dataset. No source records were modified.
+
+### Temporal integrity 
+
+Validated order timestamp coverage, missing delivery dates by status, and chronological consistency using `sql/03_temporal_integrity.sql`.
+
+The dataset contains 99,441 orders, with purchase dates spanning September 2016 to October 2018. Of these, 2,965 lack actual delivery timestamps, including 8 orders marked as delivered. Another 23 records have customer delivery timestamps preceding carrier handoff timestamps.
+
+No violations were detected in the other chronological checks reported.
+
+**Conclusion:** No widespread temporal inconsistencies were identified. The 8 delivered orders without delivery timestamps cannot receive a late-delivery label from the available dates. The 23 carrier/delivery anomalies require consideration if shipping-event timing is used. Raw data remain unchanged.
+
+
