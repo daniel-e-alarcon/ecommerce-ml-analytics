@@ -48,3 +48,14 @@ All 96,470 eligible orders were retained, with one row per order. Customer locat
 
 **Conclusion:** The available data support constructing an order-level feature dataset with limited missingness. However, the SQL check establishes completeness, not historical availability at prediction time. Post-purchase variables must be excluded, and checkout-time availability of the estimated delivery date and other candidate predictors remains an assumption to justify.
 
+### Final data feasibility assessment 
+
+**Decision:** Proceed to project specification and modeling design using the Olist Brazilian E-Commerce dataset.
+
+Initial validation across nine CSV tables found no critical structural, relational, or temporal problems preventing further analysis. The provisional late-delivery outcome contains 6,534 positive cases among 96,470 eligible delivered orders (6.77%). Candidate customer, order, and product information can be assembled at order level with limited missingness.
+
+**Known limitations:** The provisional target excludes orders not recorded as delivered; this creates a selected population. The dataset is historical and specific to Brazilian e-commerce. Some supplementary lookup records are unmatched, review IDs are not unique, and geolocation ZIP prefixes are repeated. Minor timestamp inconsistencies were identified.
+
+**Outstanding methodological decisions:** Define the business use case, prediction time, eligible population, final outcome definition, permitted predictors, validation strategy, and evaluation criteria. Verify that proposed predictors were available at the intended prediction time.
+
+**Conclusion:** Data feasibility is sufficient to continue. Predictive usefulness and operational applicability have not yet been established. No raw data have been modified.
