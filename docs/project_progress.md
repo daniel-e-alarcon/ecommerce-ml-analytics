@@ -40,4 +40,11 @@ Of 99,441 orders, 96,470 met the provisional eligibility criteria (delivered sta
 
 **Unresolved:** Restricting analysis to delivered orders creates a selected population. The final target population, prediction time, and availability of checkout-time predictors must be established before modeling.
 
+### Predictor feasibility
+
+Evaluated candidate predictor completeness and order-level join integrity using `sql/05_predictor_feasibility.sql`.
+
+All 96,470 eligible orders were retained, with one row per order. Customer location, item prices, freight charges, and order-item information were complete. Product categories were missing for at least one item in 1,392 orders (1.44%); product weights were missing in 16 orders (0.02%). Orders contained between 1 and 21 items.
+
+**Conclusion:** The available data support constructing an order-level feature dataset with limited missingness. However, the SQL check establishes completeness, not historical availability at prediction time. Post-purchase variables must be excluded, and checkout-time availability of the estimated delivery date and other candidate predictors remains an assumption to justify.
 
