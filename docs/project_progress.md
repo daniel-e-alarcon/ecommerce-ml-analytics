@@ -30,4 +30,14 @@ No violations were detected in the other chronological checks reported.
 
 **Conclusion:** No widespread temporal inconsistencies were identified. The 8 delivered orders without delivery timestamps cannot receive a late-delivery label from the available dates. The 23 carrier/delivery anomalies require consideration if shipping-event timing is used. Raw data remain unchanged.
 
+### Target feasibility 
+
+Evaluated a provisional late-delivery target using `sql/04_target_feasibility.sql`. An order was classified as late when its actual delivery calendar date exceeded its estimated delivery calendar date.
+
+Of 99,441 orders, 96,470 met the provisional eligibility criteria (delivered status and both delivery dates present). Among eligible orders, 6,534 (6.77%) were late and 89,936 (93.23%) were on time.
+
+**Conclusion:** The dataset contains sufficient positive examples for conventional binary classification and meaningful evaluation. Class imbalance requires appropriate metrics and baselines; accuracy alone is unsuitable.
+
+**Unresolved:** Restricting analysis to delivered orders creates a selected population. The final target population, prediction time, and availability of checkout-time predictors must be established before modeling.
+
 
