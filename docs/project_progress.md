@@ -59,3 +59,20 @@ Initial validation across nine CSV tables found no critical structural, relation
 **Outstanding methodological decisions:** Define the business use case, prediction time, eligible population, final outcome definition, permitted predictors, validation strategy, and evaluation criteria. Verify that proposed predictors were available at the intended prediction time.
 
 **Conclusion:** Data feasibility is sufficient to continue. Predictive usefulness and operational applicability have not yet been established. No raw data have been modified.
+
+### Initial EDA feature selection and dataset construction (2026-11-10)
+
+Selected nine candidate feature families using domain knowledge and documented their rationale, sources, exclusions, and availability assumptions in `docs/feature_selection.md`.
+
+Created `sql/06_build_eda_orders.sql` to construct an order-level EDA view in DuckDB.
+
+**Initial validation results:**
+- Total orders: 96,470
+- Distinct orders: 96,470
+- Late deliveries: 6,534 (6.77%)
+- Orders missing payment indicator: 1
+- Orders without a uniquely defined seller state: 50
+
+The primary structural checks match previous feasibility results. The two additional findings require consideration during EDA. The view has not yet undergone detailed feature-level validation.
+
+**Next:** Inspect the generated columns and begin exploratory data analysis.
