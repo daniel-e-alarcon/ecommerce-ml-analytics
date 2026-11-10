@@ -1,0 +1,11 @@
+# SQL extraction and validation
+duckdb
+
+# Data loading and exploratory analysis
+pandas
+numpy
+pyarrow
+matplotlib
+
+# Run Jupyter notebooks in the project Python environment (VS Code)
+ipykernel
