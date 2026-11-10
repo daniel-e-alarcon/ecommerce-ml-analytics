@@ -124,3 +124,7 @@ FROM eda_orders;
 SELECT *
 FROM eda_orders
 LIMIT 10;
+
+
+-- Inspect EDA table columns and data types
+DESCRIBE SELECT * FROM eda_orders;
