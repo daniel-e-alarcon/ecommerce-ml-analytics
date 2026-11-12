@@ -76,3 +76,13 @@ Created `sql/06_build_eda_orders.sql` to construct an order-level EDA view in Du
 The primary structural checks match previous feasibility results. The two additional findings require consideration during EDA. The view has not yet undergone detailed feature-level validation.
 
 **Next:** Inspect the generated columns and begin exploratory data analysis.
+
+### Exploratory data analysis completed (2026-11-12)
+
+Completed `01_exploratory_data_analysis.ipynb`, examining late-delivery prevalence, temporal patterns, delivery promises, geography, payments, order complexity, freight costs, product characteristics, and feature correlations.
+
+The analysis covered 96,470 delivered orders, including 6,534 late deliveries (6.77%). Geographic relationships, delivery promises, freight costs, and product categories showed potentially informative associations with late delivery. Several relationships varied across subgroups or years, and all findings remain descriptive.
+
+Corrected a notebook dependency and successfully executed all cells after restarting the kernel. The EDA conclusions and methodological limitations are documented in the notebook. Raw data remain unchanged.
+
+**Next:** Finalize the modeling specification, including the prediction population, prediction timestamp, eligible predictors, temporal validation strategy, baselines, and evaluation metrics.
