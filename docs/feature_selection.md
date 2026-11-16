@@ -90,3 +90,15 @@ The implemented SQL joins item rows to product and seller attributes before aggr
 **Document–SQL reconciliation:** The previous candidate table used `has_missing_category`, although the implemented name is `missing_category_items`; this has been corrected. `seller_state` can describe multiple sellers all in the same state, not only single-seller orders. No code or data changes are implied by these documentation corrections.
 
 **Validation status:** Script `07_validate_export_eda_orders.sql` contains expected-count checks (`n_orders = 96,470`, `late_orders = 6,534`), uniqueness/validity checks, a diagnostic view and a gated export. These thresholds are assertions in the script, **not** independently verified measurements of the attached Parquet in this documentation audit. Inspect the Parquet schema and compare actual counts before claiming the exported artifact passed. Preserve failures and discrepancies if found.
+
+## Initial modeling feature selection 
+
+**Decision:** Retain 23 of the 28 columns in `eda_orders.parquet` as provisional predictors. Exclude `order_id`, `order_purchase_timestamp`, `actual_delivery_date`, `estimated_delivery_date`, and `late_delivery` from the predictor matrix. The identifier and purchase timestamp remain available for auditing and chronological splitting; `late_delivery` remains the target.
+
+**Rationale:** Initial selection is based on prediction-time eligibility, domain knowledge, and leakage prevention, rather than selecting features solely from EDA correlations.
+
+**Assumptions:** Delivery promises, seller assignments, freight charges, product catalog attributes, and payment information are assumed to represent values available at order placement. Historical availability has not been independently established. Payment method has particularly uncertain timing.
+
+**Deferred:** Additional engineered features (`freight_share`, product density) and empirical feature selection. Compare feature configurations during model development, including sensitivity to `promised_days` and `has_boleto_payment`.
+
+**Status:** Initial candidate set approved for modeling design; final feature selection and predictive usefulness remain subject to validation.

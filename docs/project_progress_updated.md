@@ -1,0 +1,98 @@
+### Data quality validation (2026-11-02)
+
+Automated validation completed across all nine Olist CSV files using `validate_data.py`. Results saved in `reports/data_quality.json`.
+
+Checks included inferred data types, row counts, missingness, exact duplicate rows, candidate-key uniqueness and nulls, and selected numeric validity constraints.
+
+**Findings:** The geolocation table contains 261,831 duplicate-row occurrences. The reviews table has 814 repeated `review_id` occurrences beyond the number of distinct IDs, so `review_id` is not unique. Other candidate keys passed. No violations were found in the implemented numeric checks.
+
+Missing delivery timestamps and product attributes require consideration during target and predictor feasibility assessment.
+
+**Outstanding:** Investigate duplicate implications for joins, validate relational and temporal consistency, and assess prediction feasibility. No records have been modified or excluded.
+
+### Relational integrity 
+
+Validated nine direct relationships across the Olist tables using `sql/02_relational_integrity.sql`.
+
+All six core transactional relationships had zero unmatched records. Supplementary lookup relationships had unmatched records: customers–geolocation (278), sellers–geolocation (7), and products–category translations (623).
+
+Order items, payments, and reviews exhibit one-to-many relationships with orders. The reviews table contains 789 repeated review IDs, accounting for 814 additional occurrences. Geolocation ZIP prefixes are nonunique, so direct joins require care to prevent row multiplication.
+
+**Conclusion:** No critical relational-integrity problems were identified for the proposed analysis. Lookup coverage and join cardinality must be considered when constructing the analytical dataset. No source records were modified.
+
+### Temporal integrity 
+
+Validated order timestamp coverage, missing delivery dates by status, and chronological consistency using `sql/03_temporal_integrity.sql`.
+
+The dataset contains 99,441 orders, with purchase dates spanning September 2016 to October 2018. Of these, 2,965 lack actual delivery timestamps, including 8 orders marked as delivered. Another 23 records have customer delivery timestamps preceding carrier handoff timestamps.
+
+No violations were detected in the other chronological checks reported.
+
+**Conclusion:** No widespread temporal inconsistencies were identified. The 8 delivered orders without delivery timestamps cannot receive a late-delivery label from the available dates. The 23 carrier/delivery anomalies require consideration if shipping-event timing is used. Raw data remain unchanged.
+
+### Target feasibility 
+
+Evaluated a provisional late-delivery target using `sql/04_target_feasibility.sql`. An order was classified as late when its actual delivery calendar date exceeded its estimated delivery calendar date.
+
+Of 99,441 orders, 96,470 met the provisional eligibility criteria (delivered status and both delivery dates present). Among eligible orders, 6,534 (6.77%) were late and 89,936 (93.23%) were on time.
+
+**Conclusion:** The dataset contains sufficient positive examples for conventional binary classification and meaningful evaluation. Class imbalance requires appropriate metrics and baselines; accuracy alone is unsuitable.
+
+**Unresolved:** Restricting analysis to delivered orders creates a selected population. The final target population, prediction time, and availability of checkout-time predictors must be established before modeling.
+
+### Predictor feasibility
+
+Evaluated candidate predictor completeness and order-level join integrity using `sql/05_predictor_feasibility.sql`.
+
+All 96,470 eligible orders were retained, with one row per order. Customer location, item prices, freight charges, and order-item information were complete. Product categories were missing for at least one item in 1,392 orders (1.44%); product weights were missing in 16 orders (0.02%). Orders contained between 1 and 21 items.
+
+**Conclusion:** The available data support constructing an order-level feature dataset with limited missingness. However, the SQL check establishes completeness, not historical availability at prediction time. Post-purchase variables must be excluded, and checkout-time availability of the estimated delivery date and other candidate predictors remains an assumption to justify.
+
+### Final data feasibility assessment 
+
+**Decision:** Proceed to project specification and modeling design using the Olist Brazilian E-Commerce dataset.
+
+Initial validation across nine CSV tables found no critical structural, relational, or temporal problems preventing further analysis. The provisional late-delivery outcome contains 6,534 positive cases among 96,470 eligible delivered orders (6.77%). Candidate customer, order, and product information can be assembled at order level with limited missingness.
+
+**Known limitations:** The provisional target excludes orders not recorded as delivered; this creates a selected population. The dataset is historical and specific to Brazilian e-commerce. Some supplementary lookup records are unmatched, review IDs are not unique, and geolocation ZIP prefixes are repeated. Minor timestamp inconsistencies were identified.
+
+**Outstanding methodological decisions:** Define the business use case, prediction time, eligible population, final outcome definition, permitted predictors, validation strategy, and evaluation criteria. Verify that proposed predictors were available at the intended prediction time.
+
+**Conclusion:** Data feasibility is sufficient to continue. Predictive usefulness and operational applicability have not yet been established. No raw data have been modified.
+
+### Initial EDA feature selection and dataset construction (2026-11-10)
+
+Selected nine candidate feature families using domain knowledge and documented their rationale, sources, exclusions, and availability assumptions in `docs/feature_selection.md`.
+
+Created `sql/06_build_eda_orders.sql` to construct an order-level EDA view in DuckDB.
+
+**Initial validation results:**
+- Total orders: 96,470
+- Distinct orders: 96,470
+- Late deliveries: 6,534 (6.77%)
+- Orders missing payment indicator: 1
+- Orders without a uniquely defined seller state: 509
+
+The primary structural checks match previous feasibility results. The two additional findings require consideration during EDA. The view has not yet undergone detailed feature-level validation.
+
+**Next:** Inspect the generated columns and begin exploratory data analysis.
+
+### Exploratory data analysis completed (2026-11-12)
+
+Completed `01_exploratory_data_analysis.ipynb`, examining late-delivery prevalence, temporal patterns, delivery promises, geography, payments, order complexity, freight costs, product characteristics, and feature correlations.
+
+The analysis covered 96,470 delivered orders, including 6,534 late deliveries (6.77%). Geographic relationships, delivery promises, freight costs, and product categories showed potentially informative associations with late delivery. Several relationships varied across subgroups or years, and all findings remain descriptive.
+
+Corrected a notebook dependency and successfully executed all cells after restarting the kernel. The EDA conclusions and methodological limitations are documented in the notebook. Raw data remain unchanged.
+
+**Next:** Finalize the modeling specification, including the prediction population, prediction timestamp, eligible predictors, temporal validation strategy, baselines, and evaluation metrics.
+
+### Modeling specification and feature design completed (2026-11-16)
+
+Completed the six-step modeling-design phase and consolidated the approved decisions in `docs/modeling_specification.md`, referencing `docs/feature_selection.md` for SQL-derived definitions. Defined order-placement prediction of late delivery among historically delivered orders, 23 provisional candidate predictors from 28 exported columns, initial missingness and encoding rules, and four planned baseline/model approaches with discrimination, probability-quality, and operational metrics.
+
+**Chronological evaluation design:** Training purchases Jan 2017–Mar 2018 (64,053 orders; 5,110 late), April 2018 embargo, validation May–Jun 2018 (12,845; 514 late), and test Jul–Aug 2018 (12,507; 601 late). Complete purchase cohorts are retained without row-level filtering by delivery date. At May 1, 226 training orders had outcomes not yet observed; this is a retrospective matured-label evaluation, not a strictly faithful May 1 training simulation.
+
+**Outstanding limitations:** Checkout-time feature availability is not historically verified, the study conditions on eventual delivery, and temporal late-delivery prevalence shifts. The final predictor set remains subject to empirical validation. No model has yet been trained.
+
+**Next:** Modeling Implementation and Baseline Evaluation: implement chronological partitions and training-only preprocessing, fit simple baselines, and inspect validation performance before final test evaluation.
