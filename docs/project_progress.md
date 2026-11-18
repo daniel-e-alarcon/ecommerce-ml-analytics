@@ -71,7 +71,7 @@ Created `sql/06_build_eda_orders.sql` to construct an order-level EDA view in Du
 - Distinct orders: 96,470
 - Late deliveries: 6,534 (6.77%)
 - Orders missing payment indicator: 1
-- Orders without a uniquely defined seller state: 509 (0.53%)
+- Orders without a uniquely defined seller state: 509
 
 The primary structural checks match previous feasibility results. The two additional findings require consideration during EDA. The view has not yet undergone detailed feature-level validation.
 
@@ -85,6 +85,26 @@ The analysis covered 96,470 delivered orders, including 6,534 late deliveries (6
 
 Corrected a notebook dependency and successfully executed all cells after restarting the kernel. The EDA conclusions and methodological limitations are documented in the notebook. Raw data remain unchanged.
 
-**Final EDA checks:** Additional SQL checks (`sql/08_eda_final_checks.sql`) identified no orders with partially observed weight or volume totals. Six orders had zero total weight, and 336 had zero freight charges. These observations were retained; their treatment, if relevant, will be considered during modeling. No source data were modified.
-
 **Next:** Finalize the modeling specification, including the prediction population, prediction timestamp, eligible predictors, temporal validation strategy, baselines, and evaluation metrics.
+
+### Modeling specification and feature design completed (2026-11-16)
+
+Completed the six-step modeling-design phase and consolidated the approved decisions in `docs/modeling_specification.md`, referencing `docs/feature_selection.md` for SQL-derived definitions. Defined order-placement prediction of late delivery among historically delivered orders, 23 provisional candidate predictors from 28 exported columns, initial missingness and encoding rules, and four planned baseline/model approaches with discrimination, probability-quality, and operational metrics.
+
+**Chronological evaluation design:** Training purchases Jan 2017–Mar 2018 (64,053 orders; 5,110 late), April 2018 embargo, validation May–Jun 2018 (12,845; 514 late), and test Jul–Aug 2018 (12,507; 601 late). Complete purchase cohorts are retained without row-level filtering by delivery date. At May 1, 226 training orders had outcomes not yet observed; this is a retrospective matured-label evaluation, not a strictly faithful May 1 training simulation.
+
+**Outstanding limitations:** Checkout-time feature availability is not historically verified, the study conditions on eventual delivery, and temporal late-delivery prevalence shifts. The final predictor set remains subject to empirical validation. No model has yet been trained.
+
+**Next:** Modeling Implementation and Baseline Evaluation: implement chronological partitions and training-only preprocessing, fit simple baselines, and inspect validation performance before final test evaluation.
+
+### Chronological data partitioning 
+
+Implemented `split_data.py` with reusable functions for chronological partitioning and integrity verification.
+
+**Verified results:** Training: 64,053 orders (7.98% late); validation: 12,845 (4.00%); test: 12,507 (4.81%). April 2018 excluded as the embargo period.
+
+All automated checks passed for partition sizes, date boundaries, target completeness, order-ID uniqueness, and absence of overlap. Missing values were inspected separately for each partition and were consistent with the previously specified preprocessing strategy.
+
+**Methodological limitation:** The partitions retain the previously documented retrospective matured-label design; the April embargo does not fully eliminate outcome-availability leakage at the historical training cutoff.
+
+**Next:** Implement training-only preprocessing, including missing-value treatment, categorical encoding, and numerical scaling.
