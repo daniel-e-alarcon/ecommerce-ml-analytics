@@ -108,3 +108,31 @@ All automated checks passed for partition sizes, date boundaries, target complet
 **Methodological limitation:** The partitions retain the previously documented retrospective matured-label design; the April embargo does not fully eliminate outcome-availability leakage at the historical training cutoff.
 
 **Next:** Implement training-only preprocessing, including missing-value treatment, categorical encoding, and numerical scaling.
+
+### Model preprocessing implemented and verified 
+
+Implemented `preprocess_data.py` with a reusable scikit-learn preprocessing pipeline for 23 predictors (15 numerical, 8 categorical).
+
+The pipeline handles structural missingness in seller states and product categories, converts nullable Boolean predictors into explicit categories, imputes three numerical features using training-set medians, standardizes numerical predictors, and applies one-hot encoding to categorical predictors.
+
+The implementation combines custom `FunctionTransformer` steps, `Pipeline`, and nested `ColumnTransformer` components. Preprocessing parameters are fitted on training data only and subsequently applied to validation data.
+
+**Verified results:** Training matrix: 64,053 × 186; validation matrix: 12,845 × 186. Both have consistent feature dimensions and passed finite-value checks.
+
+**Limitations:** Verification establishes successful execution and basic output integrity, not exhaustive correctness under unusual inputs. The test partition remains untouched.
+
+**Next:** Implement simple prediction baselines and evaluate them on validation data.
+
+### Simple baseline evaluation completed
+
+Implemented `evaluate_baselines.py` to evaluate two simple benchmarks on the chronological validation partition (12,845 orders; 4.00% late deliveries).
+
+**Constant-probability baseline:** Assigned every validation order the training late-delivery rate (7.98%). Results: PR-AUC = 0.0400, ROC-AUC = 0.5000, Brier score = 0.0400.
+
+**Promised-days heuristic:** Ranked orders by the negative of `promised_days`, assuming shorter delivery promises indicate greater lateness risk. Results: PR-AUC = 0.0567, ROC-AUC = 0.6494. Brier score was not calculated because heuristic scores are not probabilities.
+
+**Interpretation:** The promised-days heuristic provides modest discrimination beyond the constant baseline. This does not establish a causal relationship between delivery promises and lateness.
+
+Both baselines were evaluated on validation data only. The test partition remains untouched.
+
+**Next:** Train logistic regression using the established preprocessing pipeline and compare its validation performance against these benchmarks.
