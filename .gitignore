@@ -1,2 +1,5 @@
 .venv/
 data/raw/
+
+# Local learning exercises
+preprocessing_practice.py
