@@ -136,3 +136,17 @@ Implemented `evaluate_baselines.py` to evaluate two simple benchmarks on the chr
 Both baselines were evaluated on validation data only. The test partition remains untouched.
 
 **Next:** Train logistic regression using the established preprocessing pipeline and compare its validation performance against these benchmarks.
+
+### Logistic regression and standardized model evaluation 
+
+Implemented `train_logistic_regression.py` using the established preprocessing pipeline and created `model_evaluation.py` to centralize evaluation metrics and results persistence. Updated both baseline and logistic regression scripts to use the shared evaluation functions.
+
+**Verified results:** Logistic regression achieved Average Precision = 0.1193, ROC-AUC = 0.7652, Brier score = 0.0372, and log-loss = 0.1537. Operational metrics were Precision@10% = 13.70%, Recall@10% = 34.24%, and Lift@10% = 3.42.
+
+All model results are stored in `reports/model_validation_metrics.csv`. Verified that repeated execution updates existing model results without duplicating entries.
+
+**Methodological notes:** The promised-days heuristic achieved a training ROC-AUC of 0.5110, supporting the chosen ranking direction, although weakly. Its higher validation ROC-AUC of 0.6494 suggests possible temporal variation. Tied scores retain their original observation order during top-10% selection.
+
+**Conclusion:** Logistic regression outperformed both baselines across all comparable validation metrics, identifying 176 of the 514 late deliveries within the highest-risk 10% of orders. The test partition remains unevaluated.
+
+**Next:** Implement and evaluate gradient boosting using the shared evaluation functions.

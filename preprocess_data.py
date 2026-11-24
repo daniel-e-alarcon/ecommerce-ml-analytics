@@ -10,8 +10,6 @@ from sklearn.compose import ColumnTransformer
 from split_data import load_partitions
 import numpy as np
 
-train, validation, test = load_partitions()
-
 NUMERIC_FEATURES = [
     "promised_days",
     "distinct_seller_states",
@@ -108,9 +106,6 @@ def encode_booleans(df):
 
     return df
 
-
-
-
 # Complete preprocessing pipeline
 
 NUMERIC_OTHER_FEATURES = [
@@ -161,18 +156,21 @@ preprocessing_pipeline = Pipeline([
 ])
 
 # Fit on training data; transform validation data
-X_train = preprocessing_pipeline.fit_transform(train)
-X_validation = preprocessing_pipeline.transform(validation)
 
-# Verification
-assert X_train.shape[0] == len(train)
-assert X_validation.shape[0] == len(validation)
-assert X_train.shape[1] == X_validation.shape[1]
+if __name__ == "__main__":
+    train, validation, test = load_partitions()
+    X_train = preprocessing_pipeline.fit_transform(train)
+    X_validation = preprocessing_pipeline.transform(validation)
 
-assert np.isfinite(X_train).all()
-assert np.isfinite(X_validation).all()
+    # Verification
+    assert X_train.shape[0] == len(train)
+    assert X_validation.shape[0] == len(validation)
+    assert X_train.shape[1] == X_validation.shape[1]
 
-print("Complete preprocessing pipeline passed.")
-print("Training:", X_train.shape)
-print("Validation:", X_validation.shape)
+    assert np.isfinite(X_train).all()
+    assert np.isfinite(X_validation).all()
+
+    print("Complete preprocessing pipeline passed.")
+    print("Training:", X_train.shape)
+    print("Validation:", X_validation.shape)
 

@@ -1,8 +1,8 @@
 {
     "workbench.editorAssociations": {
         "*.parquet": "duckdb.dataFileViewer",
-        "*.csv": "duckdb.dataFileViewer",
         "*.tsv": "duckdb.dataFileViewer",
-        "*.xlsx": "duckdb.dataFileViewer"
+        "*.xlsx": "duckdb.dataFileViewer",
+        "*.csv": "duckdb.dataFileViewer"
     }
 }
