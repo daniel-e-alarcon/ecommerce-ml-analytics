@@ -137,16 +137,20 @@ Both baselines were evaluated on validation data only. The test partition remain
 
 **Next:** Train logistic regression using the established preprocessing pipeline and compare its validation performance against these benchmarks.
 
-### Logistic regression and standardized model evaluation 
+### Model implementation and initial performance comparison (2026-11-24)
 
-Implemented `train_logistic_regression.py` using the established preprocessing pipeline and created `model_evaluation.py` to centralize evaluation metrics and results persistence. Updated both baseline and logistic regression scripts to use the shared evaluation functions.
+Implemented `train_logistic_regression.py` and `train_gradient_boosting.py` using the established preprocessing pipeline. Created `model_evaluation.py` to centralize evaluation metrics and results persistence. Updated the baseline and model training scripts to use the shared evaluation functions.
 
-**Verified results:** Logistic regression achieved Average Precision = 0.1193, ROC-AUC = 0.7652, Brier score = 0.0372, and log-loss = 0.1537. Operational metrics were Precision@10% = 13.70%, Recall@10% = 34.24%, and Lift@10% = 3.42.
+**Verified validation results:** Logistic regression achieved Average Precision = 0.1193, ROC-AUC = 0.7652, Brier score = 0.0372, and log-loss = 0.1537. Gradient boosting achieved Average Precision = 0.0573, ROC-AUC = 0.6466, Brier score = 0.0388, and log-loss = 0.1667.
 
-All model results are stored in `reports/model_validation_metrics.csv`. Verified that repeated execution updates existing model results without duplicating entries.
+**Operational performance:** Logistic regression achieved Precision@10% = 13.70%, Recall@10% = 34.24%, and Lift@10% = 3.42. Gradient boosting achieved 5.21%, 13.04%, and 1.30, respectively.
 
-**Methodological notes:** The promised-days heuristic achieved a training ROC-AUC of 0.5110, supporting the chosen ranking direction, although weakly. Its higher validation ROC-AUC of 0.6494 suggests possible temporal variation. Tied scores retain their original observation order during top-10% selection.
+**Generalization assessment:** Evaluated both fitted models on the training partition. Logistic regression achieved training ROC-AUC = 0.7622, compared with validation ROC-AUC = 0.7652. Gradient boosting achieved training ROC-AUC = 0.8653, compared with validation ROC-AUC = 0.6466. The substantial generalization gap for gradient boosting is consistent with overfitting, temporal distribution shifts, or both.
 
-**Conclusion:** Logistic regression outperformed both baselines across all comparable validation metrics, identifying 176 of the 514 late deliveries within the highest-risk 10% of orders. The test partition remains unevaluated.
+Results are stored separately in `reports/model_validation_metrics.csv` and `reports/model_training_metrics.csv`. Verified that repeated execution updates existing validation results without duplicating entries.
 
-**Next:** Implement and evaluate gradient boosting using the shared evaluation functions.
+**Methodological notes:** The promised-days heuristic achieved a training ROC-AUC of 0.5110, weakly supporting the chosen ranking direction. Its higher validation ROC-AUC of 0.6494 suggests possible temporal variation. Tied scores retain their original observation order during top-10% selection. Differences in target prevalence between training (7.98%) and validation (4.00%) complicate direct comparisons of prevalence-sensitive metrics.
+
+**Conclusion:** Logistic regression outperformed both baselines and gradient boosting across all comparable validation metrics. It also demonstrated substantially more stable discrimination across the training and validation periods. Neither model has undergone hyperparameter optimization. The test partition remains unevaluated.
+
+**Next:** Investigate whether stronger regularization improves gradient boosting's temporal generalization, followed by systematic model optimization and comparison.

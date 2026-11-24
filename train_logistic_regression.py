@@ -48,3 +48,17 @@ results = evaluate_model(
 save_metrics(results)
 
 print(results)
+
+# Evaluate training performance
+training_probabilities = model.predict_proba(X_train)[:, 1]
+
+training_results = evaluate_model(
+    "Logistic regression",
+    y_train,
+    training_probabilities,
+    probabilities=training_probabilities
+)
+
+save_metrics(training_results, partition="training")
+
+print(training_results)
