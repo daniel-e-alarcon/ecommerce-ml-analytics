@@ -198,3 +198,15 @@ Delivery promises and geographic predictors dominated predictive importance. Fre
 No predictors were removed. Detailed results, visualizations, interpretations and methodological limitations are documented in the notebook.
 
 **Next:** Feature ablation and sensitivity analysis.
+
+### Feature ablation and sensitivity analysis (2026-11-25)
+
+Completed five targeted ablation experiments and one combined-removal experiment for both logistic regression and gradient boosting.
+
+Provisionally reduced the feature set from 23 to 18 predictors by excluding four missingness indicators and maximum item weight as direct predictors. Both reduced models satisfied the predefined performance tolerances.
+
+Identified a trade-off between ranking performance and probability accuracy when removing purchase month, and substantial model dependence on promised delivery duration.
+
+Experimental design, results, decision criteria and interpretations are documented in `notebooks/02_feature_analysis.ipynb`.
+
+**Next:** Additional feature engineering.
