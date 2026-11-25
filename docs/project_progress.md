@@ -210,3 +210,17 @@ Identified a trade-off between ranking performance and probability accuracy when
 Experimental design, results, decision criteria and interpretations are documented in `notebooks/02_feature_analysis.ipynb`.
 
 **Next:** Additional feature engineering.
+
+### Additional feature engineering 
+
+Constructed and evaluated freight share, product density and freight
+per item. Identified physically implausible density values and treated
+them as missing.
+
+Provisionally retained freight share for logistic regression.
+No engineered predictors were retained for gradient boosting.
+
+Detailed experiments and interpretations are documented in
+`notebooks/02_feature_analysis.ipynb`.
+
+**Next:** Final hyperparameter optimization.
