@@ -224,3 +224,14 @@ Detailed experiments and interpretations are documented in
 `notebooks/02_feature_analysis.ipynb`.
 
 **Next:** Final hyperparameter optimization.
+
+### Final hyperparameter optimization 
+
+Repeated hyperparameter optimization using the refined feature sets.
+Retained C=10 for logistic regression and max_leaf_nodes=7,
+min_samples_leaf=200 for gradient boosting.
+
+Both models retain their previous hyperparameter configurations.
+Logistic regression remains the leading candidate.
+
+**Next:** Probability calibration.
