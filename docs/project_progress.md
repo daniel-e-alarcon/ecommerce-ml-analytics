@@ -188,3 +188,13 @@ No critical implementation defects requiring immediate correction were identifie
 Existing partitions, predictors and model configurations were retained.
 
 **Next step:** Feature importance analysis.
+
+### Feature importance and interpretation
+
+Completed logistic regression coefficient analysis and permutation importance for both optimized model configurations in `notebooks/02_feature_analysis.ipynb`.
+
+Delivery promises and geographic predictors dominated predictive importance. Freight importance differed substantially between models, while purchase month exhibited negative importance in both. Several predictors showed negligible or zero importance.
+
+No predictors were removed. Detailed results, visualizations, interpretations and methodological limitations are documented in the notebook.
+
+**Next:** Feature ablation and sensitivity analysis.
