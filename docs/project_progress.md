@@ -176,3 +176,15 @@ Strong regularization reduced both training and validation discrimination, consi
 **Conclusion:** Logistic regression remains the strongest model family under the current experimental conditions. Retain `C=10` as the provisional leading logistic regression configuration and `max_leaf_nodes=7`, `min_samples_leaf=200` as the leading gradient boosting configuration, based on validation Average Precision. No further hyperparameter search is planned at this stage. The test partition remains unevaluated.
 
 **Next:** Conduct the retrospective methodological audit before proceeding with feature importance analysis, targeted feature ablations, and feature engineering.
+
+## Retrospective methodological audit
+
+Reviewed predictor eligibility, potential leakage, exploratory data exposure, target population, temporal partitioning, label maturity, preprocessing, baseline validity and evaluation metrics.
+
+Conducted preliminary training-only predictor variability and redundancy checks, together with numerical distribution comparisons between training and validation.
+
+No critical implementation defects requiring immediate correction were identified. Methodological limitations and decisions are documented in `docs/methodological_audit.md`.
+
+Existing partitions, predictors and model configurations were retained.
+
+**Next step:** Feature importance analysis.
