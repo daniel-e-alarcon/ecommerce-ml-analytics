@@ -93,3 +93,15 @@ def save_metrics(results, partition="validation"):
         )
 
     new_results.to_csv(path, index=False)
+
+
+# 3. Display evaluation results
+
+def print_metrics(results, partition="validation"):
+
+    print(
+        f"{partition.capitalize():<10} | "
+        f"AP: {results['average_precision']:.4f} | "
+        f"ROC-AUC: {results['roc_auc']:.4f} | "
+        f"Brier: {results['brier_score']:.4f}"
+    )

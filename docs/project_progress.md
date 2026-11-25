@@ -154,3 +154,25 @@ Results are stored separately in `reports/model_validation_metrics.csv` and `rep
 **Conclusion:** Logistic regression outperformed both baselines and gradient boosting across all comparable validation metrics. It also demonstrated substantially more stable discrimination across the training and validation periods. Neither model has undergone hyperparameter optimization. The test partition remains unevaluated.
 
 **Next:** Investigate whether stronger regularization improves gradient boosting's temporal generalization, followed by systematic model optimization and comparison.
+
+### Hyperparameter evaluation completed 
+
+Conducted bounded hyperparameter searches for logistic regression and histogram-based gradient boosting using the established chronological training and validation partitions, preprocessing pipeline, and evaluation metrics.
+
+**Gradient boosting:** Evaluated 12 configurations combining `max_leaf_nodes` = [3, 7, 15, 31] and `min_samples_leaf` = [20, 100, 200], with `random_state=42` and `early_stopping=False`. The best configuration according to validation Average Precision used 7 maximum leaf nodes and 200 minimum samples per leaf.
+
+This configuration achieved validation Average Precision = 0.0899, ROC-AUC = 0.7298, Brier score = 0.0377, and log-loss = 0.1581. Operational performance was Precision@10% = 9.88%, Recall@10% = 24.71%, and Lift@10% = 2.47.
+
+Restricting tree complexity substantially improved validation performance relative to the default configuration. The training–validation ROC-AUC gap decreased from 0.2187 to 0.0517. These findings are consistent with reduced overfitting, although temporal distribution shifts may also contribute to the observed generalization gap.
+
+**Logistic regression:** Evaluated six inverse regularization strengths (`C` = [0.001, 0.01, 0.1, 1, 10, 100]) using L2 regularization and `max_iter=1000`. The respective iteration counts were 16, 38, 84, 63, 74, and 85. All configurations completed below the iteration limit without reported convergence warnings.
+
+The best configuration according to validation Average Precision was `C=10`, achieving Average Precision = 0.1207, ROC-AUC = 0.7634, Brier score = 0.0372, and log-loss = 0.1535. Operational performance was Precision@10% = 14.01%, Recall@10% = 35.02%, and Lift@10% = 3.50.
+
+Strong regularization reduced both training and validation discrimination, consistent with underfitting. Performance largely plateaued at weaker regularization strengths. The improvement over the default configuration (`C=1`) was marginal, and its statistical reliability has not been established.
+
+**Implementation and verification:** Added a shared `print_metrics()` function to `model_evaluation.py` to provide concise, consistently formatted console summaries. Both training scripts were successfully rerun. Verified 20 unique validation entries and 18 unique training entries in the existing CSV reports, including all 18 fitted model configurations. Complete evaluation metrics remain stored at full numerical precision.
+
+**Conclusion:** Logistic regression remains the strongest model family under the current experimental conditions. Retain `C=10` as the provisional leading logistic regression configuration and `max_leaf_nodes=7`, `min_samples_leaf=200` as the leading gradient boosting configuration, based on validation Average Precision. No further hyperparameter search is planned at this stage. The test partition remains unevaluated.
+
+**Next:** Conduct the retrospective methodological audit before proceeding with feature importance analysis, targeted feature ablations, and feature engineering.
