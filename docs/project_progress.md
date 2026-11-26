@@ -280,3 +280,26 @@ Consolidated imports, removed hardcoded generalization metrics and improved form
 The test partition remains unevaluated.
 
 **Next:** Probability calibration, including confirmation of the model configurations retained for subsequent evaluation.
+
+### Probability calibration 
+Created `notebooks/04_probability_calibration.ipynb` and reconstructed the three leading model configurations, reproducing their previously recorded validation performance.
+
+Evaluated probability reliability using calibration bias, predicted-to-observed probability ratios, reliability diagrams, Brier score and log-loss.
+
+**Uncalibrated results:** Logistic regression underestimated late-delivery risk across the full validation partition, with a mean predicted probability of 2.72% against an observed prevalence of 4.00%. XGBoost exhibited comparatively better calibration across most probability groups.
+
+**Calibration experiments:** Fitted sigmoid and isotonic calibration mappings using May observations and evaluated their performance on June observations. Both methods deteriorated Brier score and log-loss across all three models. Late-delivery prevalence decreased substantially between May (6.56%) and June (1.16%), highlighting the challenges of temporal calibration.
+
+**Purchase month sensitivity:** Removing purchase month substantially deteriorated probability accuracy in June across all three models, supporting its retention.
+
+**Decision:** Retain the uncalibrated probability estimates and existing predictor configurations for all three candidate models.
+
+**Limitations:** The calibration evaluation period contained only 71 positive observations. Both calibration subsets previously informed model development, and historical outcome availability remains a methodological limitation.
+
+Analytical results, visualizations and methodological interpretations are documented in the notebook, with numerical results exported to four CSV reports.
+
+**Reproducibility:** Successfully restarted the kernel and executed the complete notebook without reported errors.
+
+The test partition remains unevaluated.
+
+**Next:** Operational threshold and capacity analysis.
