@@ -1,4 +1,4 @@
-### Data quality validation (2026-11-02)
+### Data quality validation 
 
 Automated validation completed across all nine Olist CSV files using `validate_data.py`. Results saved in `reports/data_quality.json`.
 
@@ -60,7 +60,7 @@ Initial validation across nine CSV tables found no critical structural, relation
 
 **Conclusion:** Data feasibility is sufficient to continue. Predictive usefulness and operational applicability have not yet been established. No raw data have been modified.
 
-### Initial EDA feature selection and dataset construction (2026-11-10)
+### Initial EDA feature selection and dataset construction 
 
 Selected nine candidate feature families using domain knowledge and documented their rationale, sources, exclusions, and availability assumptions in `docs/feature_selection.md`.
 
@@ -77,7 +77,7 @@ The primary structural checks match previous feasibility results. The two additi
 
 **Next:** Inspect the generated columns and begin exploratory data analysis.
 
-### Exploratory data analysis completed (2026-11-12)
+### Exploratory data analysis completed 
 
 Completed `01_exploratory_data_analysis.ipynb`, examining late-delivery prevalence, temporal patterns, delivery promises, geography, payments, order complexity, freight costs, product characteristics, and feature correlations.
 
@@ -87,7 +87,7 @@ Corrected a notebook dependency and successfully executed all cells after restar
 
 **Next:** Finalize the modeling specification, including the prediction population, prediction timestamp, eligible predictors, temporal validation strategy, baselines, and evaluation metrics.
 
-### Modeling specification and feature design completed (2026-11-16)
+### Modeling specification and feature design completed 
 
 Completed the six-step modeling-design phase and consolidated the approved decisions in `docs/modeling_specification.md`, referencing `docs/feature_selection.md` for SQL-derived definitions. Defined order-placement prediction of late delivery among historically delivered orders, 23 provisional candidate predictors from 28 exported columns, initial missingness and encoding rules, and four planned baseline/model approaches with discrimination, probability-quality, and operational metrics.
 
@@ -137,7 +137,7 @@ Both baselines were evaluated on validation data only. The test partition remain
 
 **Next:** Train logistic regression using the established preprocessing pipeline and compare its validation performance against these benchmarks.
 
-### Model implementation and initial performance comparison (2026-11-24)
+### Model implementation and initial performance comparison 
 
 Implemented `train_logistic_regression.py` and `train_gradient_boosting.py` using the established preprocessing pipeline. Created `model_evaluation.py` to centralize evaluation metrics and results persistence. Updated the baseline and model training scripts to use the shared evaluation functions.
 
@@ -199,7 +199,7 @@ No predictors were removed. Detailed results, visualizations, interpretations an
 
 **Next:** Feature ablation and sensitivity analysis.
 
-### Feature ablation and sensitivity analysis (2026-11-25)
+### Feature ablation and sensitivity analysis 
 
 Completed five targeted ablation experiments and one combined-removal experiment for both logistic regression and gradient boosting.
 
@@ -211,27 +211,72 @@ Experimental design, results, decision criteria and interpretations are document
 
 **Next:** Additional feature engineering.
 
-### Additional feature engineering 
+### Additional feature engineering
 
-Constructed and evaluated freight share, product density and freight
-per item. Identified physically implausible density values and treated
-them as missing.
+Constructed and evaluated freight share, product density and freight per item. Identified physically implausible density values and treated them as missing.
 
-Provisionally retained freight share for logistic regression.
-No engineered predictors were retained for gradient boosting.
+Provisionally retained freight share for logistic regression. No engineered predictors were retained for gradient boosting.
 
-Detailed experiments and interpretations are documented in
-`notebooks/02_feature_analysis.ipynb`.
+Detailed experiments and interpretations are documented in `notebooks/02_feature_analysis.ipynb`.
 
 **Next:** Final hyperparameter optimization.
 
-### Final hyperparameter optimization 
+### Final hyperparameter optimization
 
-Repeated hyperparameter optimization using the refined feature sets.
-Retained C=10 for logistic regression and max_leaf_nodes=7,
-min_samples_leaf=200 for gradient boosting.
+Repeated hyperparameter optimization using the refined feature sets. Retained `C=10` for logistic regression and `max_leaf_nodes=7`, `min_samples_leaf=200` for gradient boosting.
 
-Both models retain their previous hyperparameter configurations.
-Logistic regression remains the leading candidate.
+Both models retain their previous hyperparameter configurations. Logistic regression remains the leading candidate.
 
 **Next:** Probability calibration.
+
+### External benchmarking and additional model comparison 
+
+Reviewed external Olist late-delivery prediction projects to contextualize predictive performance and identify potential improvements.
+
+External evidence regarding geographic distance and historical seller reliability was mixed. Additional feature engineering was deferred to avoid unnecessary scope expansion.
+
+Implemented `train_random_forest.py` and `train_xgboost.py` using the existing preprocessing pipeline, chronological partitions and evaluation functions.
+
+Created `notebooks/03_additional_model_comparison.ipynb` to compare all four model families using the original 23 predictors.
+
+**Random Forest:** Evaluated nine hyperparameter configurations. The best configuration used `max_depth=10` and `min_samples_leaf=200`, improving validation AP from 0.0623 to 0.0709.
+
+**XGBoost:** Evaluated 20 hyperparameter configurations across three successive experiments. The best configuration used `max_depth=2`, `min_child_weight=200` and `learning_rate=0.3`, with 100 trees.
+
+Validation AP improved from 0.0668 to 0.1074, while the ROC-AUC generalization gap decreased from 0.2409 to 0.0523. Lower learning rates did not improve performance with the number of trees fixed.
+
+**Consolidated validation results:** Using the original 23 predictors, hyperparameter optimization improved Average Precision from 0.1193 to 0.1207 for logistic regression, from 0.0668 to 0.1074 for XGBoost, from 0.0573 to 0.0899 for histogram gradient boosting, and from 0.0623 to 0.0709 for Random Forest.
+
+Complete optimization results and consolidated comparisons are stored in `reports/random_forest_optimization.csv`, `reports/xgboost_optimization.csv` and `reports/optimized_model_comparison.csv`.
+
+**Conclusion:** Restricting tree complexity improved validation performance and reduced generalization gaps. Logistic regression remains the leading model, with XGBoost emerging as the strongest alternative according to AP.
+
+No further hyperparameter optimization or additional feature engineering is planned at this stage. Final candidate selection remains pending.
+
+**Future extensions:** Geographic distance, time-aware historical seller reliability and more extensive hyperparameter optimization.
+
+The test partition remains unevaluated.
+
+**Next:** Complete the outstanding correction checklist for `02_feature_analysis.ipynb`, followed by probability calibration and remaining model evaluation.
+
+### Feature analysis notebook completion and verification 
+
+Completed all 11 items in the outstanding correction checklist for `notebooks/02_feature_analysis.ipynb`.
+
+Improved the analytical narrative, clarified coefficient interpretation and permutation importance, implemented programmatic ablation acceptance decisions, and documented the rationale and limitations of additional feature engineering.
+
+Added consolidated original-versus-refined model comparisons, training–validation generalization assessments and hyperparameter optimization visualizations.
+
+**Generalization results:** Feature refinement preserved logistic regression's stable discrimination and reduced the ROC-AUC generalization gap for gradient boosting from 0.0517 to 0.0412.
+
+**Feature verification:** Confirmed that all five excluded predictors are absent from both classifiers. Following preprocessing, logistic regression receives 182 transformed features and gradient boosting receives 181. Freight share is included exclusively in logistic regression.
+
+Consolidated imports, removed hardcoded generalization metrics and improved formatting consistency throughout the notebook.
+
+**Reproducibility:** Successfully restarted the kernel and executed the complete notebook without reported errors.
+
+**Conclusion:** The feature analysis notebook is complete. Logistic regression remains the leading model candidate. No additional feature engineering or hyperparameter optimization is planned.
+
+The test partition remains unevaluated.
+
+**Next:** Probability calibration, including confirmation of the model configurations retained for subsequent evaluation.
