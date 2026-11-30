@@ -349,3 +349,23 @@ Completed `notebooks/06_error_analysis_and_robustness.ipynb`, evaluating predict
 The test partition remains unevaluated.
 
 **Next:** Statistical uncertainty and model comparison.
+
+### Statistical uncertainty and model comparison
+
+Completed `notebooks/07_statistical_uncertainty.ipynb`, quantifying uncertainty surrounding discrimination, probability accuracy and operational performance across the three retained model configurations.
+
+**Standard bootstrap:** Estimated 95% confidence intervals for six performance metrics using 2,000 individual-order bootstrap iterations. Paired comparisons favored logistic regression over gradient boosting across all six metrics and over XGBoost across four metrics.
+
+**Temporal sensitivity:** Conducted 2,000 weekly block bootstrap iterations to investigate sensitivity to within-week dependence. Confidence interval widths increased across all models and metrics, with approximately eightfold increases for Brier score and log-loss.
+
+**Paired model comparisons:** Logistic regression retained favorable confidence intervals for precision and recall at the 10% intervention capacity relative to both competing models under both resampling methodologies. Evidence of superiority in probability accuracy was not robust to weekly block resampling.
+
+**Limitations:** Uncertainty estimates are conditional on the fitted models. Weekly block resampling is restricted to nine temporal cohorts, assumes exchangeability between weeks and does not preserve between-week dependence. Confidence intervals are not adjusted for multiple comparisons.
+
+**Implementation and reproducibility:** Implemented a reusable performance metric calculation function, reviewed the notebook and successfully executed all cells following a kernel restart. Four numerical summary reports were exported to the existing `reports` directory.
+
+**Conclusion:** Logistic regression remains the leading candidate, with consistent exploratory statistical evidence supporting its operational advantage. Previously identified subgroup and temporal reliability limitations remain unresolved.
+
+The test partition remains unevaluated.
+
+**Next:** Final model selection and test evaluation.
