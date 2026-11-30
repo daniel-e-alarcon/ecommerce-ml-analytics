@@ -325,3 +325,27 @@ At 10% capacity, logistic regression identified 182 of 514 actual late deliverie
 The test partition remains unevaluated.
 
 **Next:** Error analysis and temporal robustness assessment.
+
+### Error analysis and temporal robustness
+
+Completed `notebooks/06_error_analysis_and_robustness.ipynb`, evaluating prediction errors, subgroup reliability, temporal performance and periodic intervention allocation across the three retained model configurations.
+
+**Prediction error analysis:** Higher freight costs were consistently associated with greater intervention prioritization across all three models. Missed late deliveries exhibited lower median freight costs than correctly identified late deliveries.
+
+**Subgroup reliability:** Evaluated performance across freight cost, promised delivery duration and geographic subgroups. Logistic regression exhibited substantial geographic disparities in recall, identifying 47.48% of interstate late deliveries but only 2.19% of intrastate late deliveries. Gradient boosting demonstrated greater geographic stability despite weaker aggregate performance.
+
+**Temporal robustness:** Monthly and weekly analyses revealed substantial changes in observed prevalence and probability reliability. Late-delivery prevalence peaked at 12.13% during the week beginning May 14, 2018. All three models substantially underestimated this increase.
+
+**Historical context:** Documented the Brazilian truck drivers' strike beginning May 21, 2018, as a potential contributor to temporal instability. No causal relationship was established, and no observations were excluded.
+
+**Operational robustness:** Weekly intervention allocation reduced precision and recall across all three models relative to global allocation. Logistic regression retained the strongest performance, although its recall decreased from 35.41% to 27.82%.
+
+**Limitations:** Subgroup comparisons remain exploratory, several weekly cohorts contain few positive observations, and statistical uncertainty has not yet been quantified. Periodic intervention allocation remains a retrospective simulation.
+
+**Implementation and reproducibility:** Introduced a reusable subgroup evaluation function, consolidated imports, removed duplicated code and successfully executed the analytical notebook. Eight numerical summary reports were exported to the existing `reports` directory.
+
+**Conclusion:** Logistic regression remains the leading candidate, although substantial subgroup and temporal reliability limitations have been identified.
+
+The test partition remains unevaluated.
+
+**Next:** Statistical uncertainty and model comparison.

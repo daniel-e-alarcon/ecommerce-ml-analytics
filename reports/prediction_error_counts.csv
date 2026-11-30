@@ -1,0 +1,4 @@
+model,TN,FP,FN,TP
+Logistic regression,11228,1103,332,182
+Gradient boosting,11186,1145,374,140
+XGBoost,11196,1135,364,150
