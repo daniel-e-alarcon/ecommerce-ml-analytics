@@ -303,3 +303,25 @@ Analytical results, visualizations and methodological interpretations are docume
 The test partition remains unevaluated.
 
 **Next:** Operational threshold and capacity analysis.
+
+### Operational threshold and capacity analysis
+
+Completed `notebooks/05_operational_evaluation.ipynb`, evaluating the three retained model configurations through discrimination analysis, probability threshold analysis, operational capacity analysis and confusion matrices.
+
+**Threshold analysis:** The default classification threshold of 0.50 produced no positive classifications for any model. Model-specific maximum-F1 thresholds were 0.0527 for logistic regression, 0.0482 for gradient boosting and 0.0861 for XGBoost. Logistic regression achieved the highest maximum F1 (0.2054).
+
+**Operational capacity analysis:** Evaluated intervention capacities of 1%, 5%, 10%, 20% and 30%, including comparisons against random selection and the promised-days heuristic. Logistic regression performed best at capacities of 5%–30%, while XGBoost performed best at 1%.
+
+At 10% capacity, logistic regression identified 182 of 514 actual late deliveries among 1,285 flagged orders, achieving Precision@10% = 14.16%, Recall@10% = 35.41%, and Lift@10% = 3.54.
+
+**Limitations:** Intervention capacities are hypothetical. Intervention costs, effectiveness and financial benefits remain unknown. Capacity-based evaluation uses retrospective ranking across the complete validation partition. Maximum-F1 thresholds were selected and evaluated on the same validation data.
+
+**Results persistence:** Numerical results are exported to `reports/threshold_analysis.csv`, `reports/threshold_operating_points.csv` and `reports/operational_capacity_metrics.csv`.
+
+**Reproducibility:** Consolidated imports, improved repeated-execution safety and successfully restarted the kernel and executed the analytical notebook without reported errors.
+
+**Conclusion:** Logistic regression remains the leading candidate based on discrimination and operational prioritization performance. Final model selection remains pending statistical comparison, error analysis and temporal robustness assessment.
+
+The test partition remains unevaluated.
+
+**Next:** Error analysis and temporal robustness assessment.
