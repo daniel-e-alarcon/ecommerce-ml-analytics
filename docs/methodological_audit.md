@@ -1,5 +1,7 @@
 # Retrospective Methodological Audit
 
+> **Status update — 1 December 2026:** Historical development-stage audit dated 25 November 2026, not the final pre-publication audit. Its findings reflect the evidence available at that stage. Subsequent verification and final limitations are recorded in the [progress log](project_progress.md) and [README](../README.md).
+
 **Date:** 2026-11-25  
 **Phase:** Model implementation and evaluation
 

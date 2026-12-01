@@ -95,6 +95,10 @@ freight-share feature engineering.
 
 All fitted preprocessing operations use training data only.
 
+Pre-publication checks on the processed dataset found no
+orders with partially observed product weight or volume,
+and no orders with missing seller-state information.
+
 The final model uses 19 predictors, including one
 engineered predictor. Two additional original input
 columns are required for structural missingness handling
@@ -166,7 +170,9 @@ final evaluation and serialization.
 | Promised-days heuristic | 0.1317 | 0.7246 | - | - |
 | Logistic regression | 0.0802 | 0.6332 | 0.0457 | 0.1912 |
 
-AP denotes average precision.
+AP denotes average precision, not trapezoidal area under
+the precision-recall curve. Early development records
+may refer to this metric as PR-AUC.
 
 The promised-days heuristic ranks orders by ascending
 promised delivery duration. It does not produce
@@ -194,6 +200,10 @@ heuristic.
 The heuristic also outperforms logistic regression
 across all evaluated intervention capacities:
 1%, 5%, 10%, 20% and 30%.
+
+Global and weekly top-k evaluations rank complete
+retrospective cohorts. They do not represent executable
+real-time checkout intervention policies.
 
 ### 6.3 Probability reliability
 
@@ -242,7 +252,10 @@ indicating sensitivity to temporal variation.
 
 The intervals are conditional on the fitted model and
 do not incorporate model training or selection
-uncertainty.
+uncertainty. Validation-period paired bootstrap comparisons
+are exploratory and conditional on the evaluated model
+configurations; they do not account for prior model selection
+on the same validation period.
 
 The comparison against the promised-days heuristic
 is descriptive rather than a formal paired
@@ -274,6 +287,15 @@ Important limitations include:
 - Potential changes in tied-score selection when the
   processed dataset is regenerated, because the
   historical SQL export does not enforce row ordering.
+
+At the 10% test-set review capacity, 297 of 306 orders
+with seven promised delivery days are selected. Alternative
+tie-breaking can change the heuristic's detected late-order
+count by at most nine orders, holding all other results
+fixed. This cannot reverse its advantage over logistic
+regression at this capacity. The original results retain
+the historical row ordering; exact top-k results may differ
+when the dataset is regenerated.
 
 The final test results are retained without test-driven
 model optimization.
@@ -356,6 +378,22 @@ product_category_name_translation.csv
 
 ### 9.3 Generate the analytical dataset
 
+First inspect and validate the original CSV files from the
+repository root:
+
+```powershell
+python inspect_data.py
+python validate_data.py
+```
+
+Review the generated validation report and run SQL scripts
+01–05 in numerical order using DuckDB from the repository
+root. Check the source-table keys and relational integrity
+before proceeding; the validation report is diagnostic, not
+an automatic gate for every upstream assumption. SQL 06
+records the historical dataset construction step; SQL 07
+is the canonical builder and export procedure.
+
 From the repository root, execute:
 
 ```powershell
@@ -372,17 +410,39 @@ data/processed/eda_orders.parquet
 Expected dataset size: 96,470 orders, including
 6,534 late deliveries.
 
-SQL scripts 01-06 document the preceding validation
-and dataset development workflow.
+After export, run SQL scripts 08–09 from the repository
+root to inspect analytical dataset and temporal partition
+diagnostics. Then execute:
 
-Scripts 08-09 provide additional analytical dataset
-and temporal partition diagnostics.
+```powershell
+python split_data.py
+```
 
-Execute SQL scripts from the repository root.
+This verifies partition sizes, date boundaries, unique
+order IDs, target completeness and partition disjointness.
+Review the diagnostic outputs before training.
 
 ### 9.4 Reproduce the analytical workflow
 
-Run the Python scripts from the repository root.
+For full historical reproduction, use a separate working
+copy so that the archived reports and processed data remain
+available for comparison. The historical training scripts
+update shared metric CSVs by model name; obsolete rows can
+remain if existing reports are reused. In the reproduction
+copy only, remove the two historical metric files before
+running the baseline and training scripts:
+
+```powershell
+Remove-Item reports/model_training_metrics.csv, reports/model_validation_metrics.csv -ErrorAction SilentlyContinue
+python evaluate_baselines.py
+python train_logistic_regression.py
+python train_gradient_boosting.py
+python train_random_forest.py
+python train_xgboost.py
+```
+
+Run these commands from the repository root. Confirm that
+both metric CSVs have been regenerated before continuing.
 
 Open the analytical notebooks in VS Code or a compatible
 Jupyter environment, using the project virtual environment
@@ -390,13 +450,29 @@ as the kernel and `notebooks/` as the notebook working
 directory.
 
 Execute the notebooks in numerical order to reproduce
-the analytical workflow.
+the analytical workflow. Notebooks 02 and 03 consume the
+historical training and validation metric reports. Notebook
+08 also consumes earlier notebook outputs, including
+`uncalibrated_model_metrics.csv` and
+`bootstrap_paired_sensitivity.csv`. Ensure that these inputs
+were regenerated by the preceding notebooks rather than
+silently relying on archived results.
+
+The full historical reproduction sequence has not yet been
+verified end to end in a fresh environment.
 
 The historical training scripts preserve earlier model
 configurations. The final model configuration is defined
 by `build_final_model()` in `train_logistic_regression.py`.
 
 ### 9.5 Generate the fitted model artifact
+
+To reconstruct only the frozen final model, rather than
+repeat the entire historical model comparison, complete the
+environment and dataset preparation steps in Sections
+9.1–9.3, then run the command below. The historical training
+scripts and analytical notebooks are not required for this
+model reconstruction path.
 
 ```powershell
 python save_final_model.py
@@ -426,7 +502,17 @@ Five automated tests cover freight-share calculation,
 missing values, unseen categories, pipeline independence,
 evaluation metric correctness and serialization.
 
-All five tests passed in the development environment.
+All five tests passed in both the development environment and
+a fresh Windows Python 3.12.10 environment (8.12 seconds in
+the fresh environment). All 12 pinned direct dependencies
+installed successfully, and `pip check` found no broken
+requirements. Using the existing analytical dataset, partition
+checks, final model reconstruction and serialization checks
+passed. Reconstructed validation and test AP were
+0.12184388072956653 and 0.08020747781761928, respectively,
+matching the reported results to four decimal places. Full
+raw-data-to-report reproduction in the fresh environment
+was not performed.
 
 ## 10. Technical competencies
 
@@ -449,13 +535,19 @@ Version 1 contains the completed retrospective analytical
 study, reusable model pipeline, serialization procedure
 and automated correctness tests.
 
-Potential future work includes stronger temporal
-validation, prospective evaluation, point-in-time feature
-availability assessment and a technical inference
-demonstration.
+Further research could investigate stronger temporal
+validation, prospective evaluation and point-in-time feature
+availability. These are research opportunities, not planned
+deliverables.
 
-No live deployment or production monitoring system is
-included in Version 1.
+The project concludes with this retrospective study. No
+Version 2, live deployment or production monitoring is
+planned.
+
+The documents in `docs/` preserve methodological decisions,
+initial specifications and the development progress log.
+This README is the authoritative summary of the final
+Version 1 configuration and results.
 
 ## 12. Data attribution
 

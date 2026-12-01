@@ -1,5 +1,7 @@
 # Modeling specification — Olist late-delivery risk
 
+> **Status update — 1 December 2026:** Historical modeling specification dated 16 November 2026. Implementation and model evaluation have since been completed. The initial 23-predictor configuration below is not the final model; see the [README](../README.md) for the final Version 1 configuration and results.
+
 **Status:** Modeling-design decisions agreed on 2026-11-16; implementation and empirical feature selection pending.  
 **Basis:** Project charter, `feature_selection.md`, SQL-derived 28-column order dataset, completed EDA, and targeted chronological split checks. This is a retrospective portfolio study, not a verified live-deployment specification.
 

@@ -1,5 +1,7 @@
 # Initial EDA feature selection — Olist late-delivery risk
 
+> **Status update — 1 December 2026:** Historical feature-design record. The initial 23 candidate predictors and provisional decisions below describe the development stage. Version 1 ultimately uses 19 predictors; see the [README](../README.md) and [progress log](project_progress.md). SQL 07 is the canonical dataset export script.
+
 **Status:** EDA columns constructed in SQL; candidate model features remain provisional. Documentation audited against `06_build_eda_orders.sql` and `07_validate_export_eda_orders.sql` on 2026-11-12. No model feature set is finalized.  
 **Basis:** Analytical Problem Definition (2026-10-30), raw manifest, data-quality report, and validation stages 3.1–3.7.  
 **Unit:** One order (`order_id`). **Prediction time:** `order_purchase_timestamp` (order placement).  

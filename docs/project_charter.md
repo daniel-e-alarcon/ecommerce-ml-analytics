@@ -1,5 +1,7 @@
 # Olist E-Commerce Data Science Project — Project Charter
 
+> **Final scope update — 1 December 2026:** The retrospective analytical study, reproducible model pipeline and automated tests constitute the final project scope. Following held-out evaluation, operational deployment of the selected model is not recommended. Deployment, hosting, monitoring and Version 2 are no longer planned deliverables. The original charter below is preserved as a historical record; its deployment objectives and success criteria are superseded by this scope decision. See the [README](../README.md) for final results.
+
 **Original charter:** 2026-10-29  
 **Updated:** 2026-11-25  
 **Status:** Original scope reaffirmed; analytical problem updated to reflect the approved modeling specification.
