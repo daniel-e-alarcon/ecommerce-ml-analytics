@@ -515,3 +515,27 @@ be reproduced using `python save_final_model.py`.
 
 Serialization establishes technical inference reproducibility,
 not operational suitability or deployment approval.
+
+### Automated pipeline tests
+
+Implemented five automated tests in
+`tests/test_final_pipeline.py` covering:
+
+- Freight-share calculation and denominator handling.
+- Missing values and unseen categorical levels.
+- Independent model instances and fitted state.
+- Evaluation metric correctness and consistency.
+- Serialization and reload prediction equivalence.
+
+All five tests passed in 2.39 seconds using Python 3.12.10
+and pytest 9.2.0.
+
+Tests use synthetic data and temporary model artifacts,
+independently of the original Olist dataset.
+
+Execution command: `python -m pytest tests -v`
+
+Added pytest and joblib as explicit dependencies and
+excluded pytest-generated cache files from Git.
+
+Status: Version 1 automated testing requirement completed.
