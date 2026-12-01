@@ -6,6 +6,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.preprocessing import FunctionTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
+from sklearn.base import clone
 
 from split_data import load_partitions
 import numpy as np
@@ -154,6 +155,91 @@ preprocessing_pipeline = Pipeline([
     ("booleans", FunctionTransformer(encode_booleans)),
     ("columns", column_preprocessor)
 ])
+
+# Final model feature configuration
+
+FINAL_REMOVED_FEATURES = [
+    "missing_weight_items",
+    "missing_dimension_items",
+    "missing_category_items",
+    "missing_seller_state_items",
+    "max_item_weight_g",
+]
+
+FINAL_NUMERIC_FEATURES = [
+    col for col in NUMERIC_FEATURES
+    if col not in FINAL_REMOVED_FEATURES
+]
+
+FINAL_DERIVED_FEATURES = ["freight_share"]
+
+FINAL_FEATURES = (
+    FINAL_NUMERIC_FEATURES
+    + CATEGORICAL_FEATURES
+    + FINAL_DERIVED_FEATURES
+)
+
+FINAL_AUXILIARY_FEATURES = [
+    "missing_seller_state_items",
+    "missing_category_items",
+]
+
+FINAL_INPUT_FEATURES = (
+    FINAL_NUMERIC_FEATURES
+    + CATEGORICAL_FEATURES
+    + FINAL_AUXILIARY_FEATURES
+)
+
+def add_freight_share(df):
+    """Calculate freight share without modifying the input DataFrame."""
+    df = df.copy()
+
+    total_cost = df["total_item_price"] + df["total_freight"]
+
+    df["freight_share"] = (
+        df["total_freight"] / total_cost.where(total_cost > 0)
+    )
+
+    return df
+
+def build_final_preprocessor():
+    """Construct an independent preprocessing pipeline for the final model."""
+
+    preprocessor = clone(preprocessing_pipeline)
+
+    columns = preprocessor.named_steps["columns"]
+
+    numerical = columns.transformers[0][1]
+    categorical = columns.transformers[1][1]
+
+    numerical.transformers = [
+        (
+            name,
+            transformer,
+            [f for f in features if f not in FINAL_REMOVED_FEATURES]
+        )
+        for name, transformer, features
+        in numerical.transformers
+    ]
+
+    derived_pipeline = Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        ("scaler", StandardScaler())
+    ])
+
+    columns.transformers = [
+        ("numeric", numerical, FINAL_NUMERIC_FEATURES),
+        ("categorical", categorical, CATEGORICAL_FEATURES),
+        ("derived", derived_pipeline, FINAL_DERIVED_FEATURES)
+    ]
+
+    columns.remainder = "drop"
+
+    preprocessor.steps.insert(
+        0, ("freight_share", FunctionTransformer(add_freight_share))
+    )
+
+    return preprocessor
 
 # Fit on training data; transform validation data
 

@@ -369,3 +369,34 @@ Completed `notebooks/07_statistical_uncertainty.ipynb`, quantifying uncertainty 
 The test partition remains unevaluated.
 
 **Next:** Final model selection and test evaluation.
+
+### Repository audit and final pipeline consolidation
+
+Conducted a repository-wide implementation audit before final test evaluation, examining duplicated preprocessing logic, model construction, dependency management, reproducibility, methodological consistency and potential leakage.
+
+**Implementation changes:** Centralized the final preprocessing pipeline in `preprocess_data.py` and the final model constructor in `train_logistic_regression.py`. Integrated freight share calculation into the preprocessing pipeline, preserved the original 23-predictor implementation and guarded the historical logistic regression training workflow against execution during module import.
+
+**Final model configuration:** Uncalibrated logistic regression with 19 predictors, L2 regularization, `C=10` and `max_iter=1000`. The pipeline requires 20 original input columns, including two auxiliary missingness indicators used for categorical preprocessing but excluded as direct predictors.
+
+**Numerical equivalence:** Compared the centralized implementation against the historical Notebook 07 implementation using identical training and validation partitions. Both produced identical transformed matrices (64,053 × 182 and 12,845 × 182), identical transformed feature names and ordering, and identical predicted probabilities across all 12,845 validation orders. Maximum absolute numerical differences were zero.
+
+**Operational equivalence:** Both implementations produced identical complete validation rankings and selected the same 1,285 orders at the 10% intervention capacity. All seven historical validation performance metrics were reproduced within an absolute tolerance of `1e-12`.
+
+**Engineering verification:** Confirmed import safety, input column-order invariance, irrelevant column exclusion, rejection of missing required inputs, input preservation, independent model construction and correct handling of tested freight share edge cases. The original 23-predictor preprocessing pipeline remains functional.
+
+**Historical consistency:** Verified that the guarded and original unguarded freight share calculations produce equivalent values across training and validation. Neither partition contains missing or non-positive total-cost denominators.
+
+**Reproducibility:** Recorded Python 3.12.10 and pinned the installed versions of direct project dependencies in `requirements.txt`. Verification code and execution results are retained in `notebooks/verify_final_pipeline.ipynb`.
+
+**Ordered partition identifier fingerprints (SHA-256):**
+
+- Training: `2c45462ca3efcd1b0119265914fee8f4209424da59c4492ec6c07e121a0df7b4`
+- Validation: `a9d882c53c4cebf1620652979c3b8cedbd664c4ae9e031c8fbd88e0c896c22b9`
+
+**Limitations:** The fingerprints establish a reproducibility baseline but cannot independently verify historical row ordering. Clean-environment reproduction and nonessential repository cleanup remain deferred. Previously documented methodological limitations remain
+
+**Dataset and partition fingerprints (SHA-256):**
+
+- Processed dataset (`eda_orders.parquet`): `D4BD9590AD7F994321F73A820430B735D75FB3E8B0C6719E620A96308395B707`
+- Ordered training identifiers: `2c45462ca3efcd1b0119265914fee8f4209424da59c4492ec6c07e121a0df7b4`
+- Ordered validation identifiers: `a9d882c53c4cebf1620652979c3b8cedbd664c4ae9e031c8fbd88e0c896c22b9`
