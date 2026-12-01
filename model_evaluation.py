@@ -74,7 +74,7 @@ def evaluate_model(name, y_true, scores, probabilities=None):
 # 2. Save evaluation results
 
 def save_metrics(results, partition="validation"):
-    path = Path(f"reports/model_{partition}_metrics.csv")
+    path = Path(__file__).resolve().parent / "reports" / f"model_{partition}_metrics.csv"
 
     new_results = pd.DataFrame([results])
 

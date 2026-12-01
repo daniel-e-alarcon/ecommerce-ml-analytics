@@ -1,3 +1,21 @@
+-- Temporal partition and label maturity diagnostics
+--
+-- This script preserves the exploratory analyses used to
+-- determine the final temporal partitioning strategy.
+--
+-- Adopted partition configuration:
+-- Training:   2017-01-01 to 2018-04-01 (exclusive)
+-- Embargo:    2018-04-01 to 2018-05-01 (exclusive)
+-- Validation: 2018-05-01 to 2018-07-01 (exclusive)
+-- Test:       2018-07-01 to 2018-09-01 (exclusive)
+--
+-- The authoritative modeling implementation is in split_data.py.
+-- Execute this script from the repository root.
+
+
+-- 1. Initial exploratory partition configuration
+-- Training extends through April 2018, without an embargo.
+-- This configuration was not adopted for final modeling.
 
 WITH partitioned AS (
     SELECT
@@ -41,6 +59,9 @@ ORDER BY
     END;
 
 
+-- 2. Label maturity under the initial configuration
+-- Examine orders whose delivery outcomes were unavailable
+-- at the corresponding hypothetical partition cutoffs.
 
 SELECT
     CASE
@@ -71,6 +92,11 @@ GROUP BY partition
 ORDER BY partition;
 
 
+-- 3. Adopted training configuration: one-month embargo
+-- Training ends before April 2018.
+-- April is excluded from model development.
+-- Assess remaining immature training labels at May 1.
+-- The final retrospective design retains matured outcomes.
 
 SELECT
     COUNT(*) AS training_orders,
@@ -83,6 +109,10 @@ FROM read_parquet('data/processed/eda_orders.parquet')
 WHERE order_purchase_timestamp >= TIMESTAMP '2017-01-01'
   AND order_purchase_timestamp < TIMESTAMP '2018-04-01';
 
+
+-- 4. Alternative training configuration: two-month embargo
+-- Training ends before March 2018.
+-- This configuration was investigated but not adopted.
 
 SELECT
     COUNT(*) AS training_orders,
