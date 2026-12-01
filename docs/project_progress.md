@@ -400,3 +400,95 @@ Conducted a repository-wide implementation audit before final test evaluation, e
 - Processed dataset (`eda_orders.parquet`): `D4BD9590AD7F994321F73A820430B735D75FB3E8B0C6719E620A96308395B707`
 - Ordered training identifiers: `2c45462ca3efcd1b0119265914fee8f4209424da59c4492ec6c07e121a0df7b4`
 - Ordered validation identifiers: `a9d882c53c4cebf1620652979c3b8cedbd664c4ae9e031c8fbd88e0c896c22b9`
+
+### Final model selection and held-out test evaluation
+
+Completed the analytical evaluation in `notebooks/08_final_model_evaluation.ipynb`, assessing the frozen logistic regression model on the chronological test partition containing 12,507 orders and 601 late deliveries.
+
+**Final model configuration:** Retained uncalibrated logistic regression with 19 predictors, L2 regularization, `C=10` and `max_iter=1000`. The model configuration and evaluation protocol were frozen before test-set evaluation. Historical validation performance was reproduced using the centralized pipeline.
+
+**Predictive performance:** Test-set performance deteriorated substantially relative to validation. Average precision decreased from 0.1218 to 0.0802, ROC-AUC from 0.7630 to 0.6332, and recall at the 10% intervention capacity from 35.41% to 16.31%. Test Brier score and log loss were 0.0457 and 0.1912, respectively.
+
+**Baseline comparison:** Logistic regression outperformed the constant-probability baseline but was inferior to the promised-days heuristic in discrimination and operational prioritization. The heuristic achieved average precision of 0.1317 and ROC-AUC of 0.7246.
+
+**Operational performance:** At the 10% intervention capacity, logistic regression identified 98 late deliveries among 1,251 flagged orders, achieving precision of 7.83%, recall of 16.31% and lift of 1.63. The promised-days heuristic identified 211 late deliveries at the same capacity and outperformed logistic regression across all five evaluated intervention capacities.
+
+**Probability reliability:** Mean predicted probability was 4.09%, compared with an observed late-delivery prevalence of 4.81%. Reliability analysis revealed risk underestimation across most probability groups and overestimation among the highest-scoring orders.
+
+**Error analysis and subgroup reliability:** Identified substantial intervention allocation weaknesses among low-freight, short-promised-duration and intrastate orders. Recall was only 2.54% in the lowest freight-cost subgroup and 1.83% among intrastate orders. Similar within-group discrimination across geographic subgroups did not translate into comparable operational recall.
+
+**Temporal robustness:** Performance deteriorated between July and August 2018. ROC-AUC decreased from 0.6532 to 0.5899, while observed late-delivery prevalence increased from 3.38% to 6.19%. Weekly intervention allocation produced nearly identical operational performance to global allocation.
+
+**Statistical uncertainty:** Successfully completed 2,000 individual-order and 2,000 weekly block bootstrap iterations. Weekly block confidence intervals were wider across all six evaluated metrics. The 95% recall confidence interval increased from 13.64%–19.42% under individual-order resampling to 12.56%–27.07% under weekly block resampling.
+
+**Implementation:** Centralized `evaluate_subgroups()` and `calculate_metrics()` in `model_evaluation.py` to support reusable evaluation procedures and avoid duplicating notebook-local functions.
+
+**Results persistence:** Added export procedures for 17 test-set CSV reports in the existing `reports` directory, preserving numerical results, bootstrap samples and confidence intervals separately from validation outputs.
+
+**Limitations:** The evaluation is retrospective and restricted to delivered orders. Historical exploratory exposure to the complete dataset, retrospective label availability, assumed prediction-time feature availability and relatively short chronological evaluation periods limit the strength of generalization claims. Repeated development decisions using a single validation partition may have contributed to selection overfitting. Bootstrap estimates remain conditional on the fitted model, and weekly block resampling is restricted to ten temporal cohorts. Comparisons against the promised-days heuristic are descriptive rather than paired statistical comparisons.
+
+**Conclusion:** The final logistic regression model failed to demonstrate robust operational superiority over the promised-days heuristic on held-out test data. Operational deployment of the selected ML model is not recommended based on the available evidence. The heuristic represents a stronger candidate for prospective evaluation. No model optimization or reselection was conducted using test-set results.
+
+**Next:** Complete repository cleanup, verify integration of the centralized evaluation functions, finalize project documentation and determine the scope of a potential technical deployment demonstration.
+
+### 2026-12-01 — Final model evaluation
+
+Completed Notebook 08 and the final held-out test evaluation
+of the frozen logistic regression model.
+
+**Model configuration:** Uncalibrated logistic regression,
+19 predictors, L2 regularization, C=10, max_iter=1000.
+
+**Test population:** 12,507 orders, including 601 late
+deliveries (4.81% prevalence).
+
+**Predictive performance:** Average precision decreased from
+0.1218 during validation to 0.0802 during testing. ROC-AUC
+decreased from 0.7630 to 0.6332. Test Brier score and log
+loss were 0.0457 and 0.1912, respectively.
+
+**Operational performance:** At the 10% intervention capacity,
+logistic regression identified 98 late deliveries, achieving
+7.83% precision, 16.31% recall and 1.63 lift. The promised-days
+heuristic identified 211 late deliveries and outperformed
+logistic regression across all evaluated capacities.
+
+**Probability reliability:** The model underestimated overall
+late-delivery risk and overestimated risk among the
+highest-scoring orders.
+
+**Subgroup performance:** Substantial intervention allocation
+weaknesses were identified among low-freight, short-promised-
+duration and intrastate orders.
+
+**Temporal robustness:** Performance deteriorated between
+July and August 2018. Weekly intervention allocation did
+not materially improve operational performance.
+
+**Statistical uncertainty:** Completed 2,000 individual-order
+and 2,000 weekly block bootstrap iterations. Weekly block
+confidence intervals were wider across all six metrics,
+indicating sensitivity to temporal variation.
+
+**Implementation:** Centralized evaluate_subgroups() and
+calculate_metrics() in model_evaluation.py.
+
+**Results persistence:** Implemented export procedures for
+17 test-set CSV reports, separately from validation results.
+
+**Methodological limitations:** Documented retrospective
+label availability, earlier exploratory exposure to the
+complete dataset, assumed prediction-time feature availability,
+potential validation selection overfitting and limited
+temporal coverage.
+
+**Conclusion:** The final logistic regression model failed
+to demonstrate operational superiority over the promised-days
+heuristic. Operational deployment of the ML model is not
+recommended. The frozen model configuration remains unchanged,
+and no test-driven optimization was conducted.
+
+**Status:** Final analytical evaluation completed.
+
+**Next steps:** Repository cleanup, final documentation
+and a decision regarding technical deployment demonstration.
