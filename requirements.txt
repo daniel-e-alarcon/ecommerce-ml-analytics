@@ -1,11 +1,12 @@
-# SQL extraction and validation
-duckdb
+# Python 3.12.10
 
-# Data loading and exploratory analysis
-pandas
-numpy
-pyarrow
-matplotlib
-
-# Run Jupyter notebooks in the project Python environment (VS Code)
-ipykernel
+duckdb==2.0.0
+ipykernel==7.4.0
+ipython==9.17.1
+matplotlib==3.11.2
+numpy==2.5.4
+pandas==3.1.0
+pyarrow==26.0.1
+scikit-learn==1.9.1
+scipy==1.18.1
+xgboost==3.4.1
