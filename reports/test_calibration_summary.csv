@@ -1,0 +1,2 @@
+model,observed_prevalence,mean_predicted_probability,calibration_bias,predicted_observed_ratio
+Logistic regression,0.04805309026944911,0.04094190751622056,-0.00711118275322855,0.8520140387776548

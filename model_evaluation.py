@@ -105,3 +105,83 @@ def print_metrics(results, partition="validation"):
         f"ROC-AUC: {results['roc_auc']:.4f} | "
         f"Brier: {results['brier_score']:.4f}"
     )
+
+# 4. Calculate subgroup evaluation metrics
+def evaluate_subgroups(error_data, group_column):
+
+    records = []
+
+    for model_name, results in error_data.items():
+
+        for group, subset in results.groupby(
+            group_column, observed=True
+        ):
+
+            y = subset["late_delivery"]
+            probabilities = subset["predicted_probability"]
+
+            counts = subset["error_type"].value_counts()
+
+            tp = counts.get("TP", 0)
+            fp = counts.get("FP", 0)
+            tn = counts.get("TN", 0)
+            fn = counts.get("FN", 0)
+
+            records.append({
+                "model": model_name,
+                group_column: group,
+                "n_orders": len(subset),
+                "n_late": y.sum(),
+                "prevalence": y.mean(),
+                "mean_probability": probabilities.mean(),
+                "average_precision": (
+                    average_precision_score(y, probabilities)
+                    if y.nunique() == 2 else np.nan
+                ),
+                "roc_auc": (
+                    roc_auc_score(y, probabilities)
+                    if y.nunique() == 2 else np.nan
+                ),
+                "brier_score": brier_score_loss(y, probabilities),
+                "flagged_proportion": (tp + fp) / len(subset),
+                "precision": tp / (tp + fp) if tp + fp else np.nan,
+                "recall": tp / (tp + fn) if tp + fn else np.nan,
+                "false_negative_rate": fn / (tp + fn) if tp + fn else np.nan,
+                "false_positive_rate": fp / (fp + tn) if fp + tn else np.nan
+            })
+
+    return pd.DataFrame(records)
+
+# 5. Calculate bootstrap evaluation metrics
+
+def calculate_metrics(
+    y_true, probabilities, intervention_capacity=0.10
+):
+
+    n_flagged = int(np.ceil(
+        len(y_true) * intervention_capacity
+    ))
+
+    flagged_indices = np.argsort(
+        -probabilities, kind="stable"
+    )[:n_flagged]
+
+    true_positives = y_true[flagged_indices].sum()
+    n_positive = y_true.sum()
+
+    return {
+        "average_precision": average_precision_score(
+            y_true, probabilities
+        ),
+        "roc_auc": roc_auc_score(
+            y_true, probabilities
+        ),
+        "brier_score": brier_score_loss(
+            y_true, probabilities
+        ),
+        "log_loss": log_loss(
+            y_true, probabilities
+        ),
+        "precision_at_10": true_positives / n_flagged,
+        "recall_at_10": true_positives / n_positive
+    }

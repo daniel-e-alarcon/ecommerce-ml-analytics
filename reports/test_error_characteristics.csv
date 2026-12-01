@@ -1,0 +1,16 @@
+feature,FN,TP,FP,TN,FN_minus_TP,FP_minus_TN
+promised_days,8.0,16.0,18.0,17.0,-8.0,1.0
+distinct_seller_states,1.0,1.0,1.0,1.0,0.0,0.0
+item_count,1.0,1.0,1.0,1.0,0.0,0.0
+distinct_products,1.0,1.0,1.0,1.0,0.0,0.0
+distinct_sellers,1.0,1.0,1.0,1.0,0.0,0.0
+total_item_price,78.9,107.0,99.99,79.99,-28.099999999999994,20.0
+total_freight,13.6,23.16,23.12,18.41,-9.56,4.710000000000001
+total_item_weight_g,583.0,700.0,750.0,600.0,-117.0,150.0
+max_item_weight_g,550.0,700.0,700.0,550.0,-150.0,150.0
+total_item_volume_cm3,5120.0,6735.0,6929.0,5832.0,-1615.0,1097.0
+distinct_categories,1.0,1.0,1.0,1.0,0.0,0.0
+missing_weight_items,0.0,0.0,0.0,0.0,0.0,0.0
+missing_dimension_items,0.0,0.0,0.0,0.0,0.0,0.0
+missing_category_items,0.0,0.0,0.0,0.0,0.0,0.0
+missing_seller_state_items,0.0,0.0,0.0,0.0,0.0,0.0
