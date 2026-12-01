@@ -431,7 +431,7 @@ Completed the analytical evaluation in `notebooks/08_final_model_evaluation.ipyn
 
 **Next:** Complete repository cleanup, verify integration of the centralized evaluation functions, finalize project documentation and determine the scope of a potential technical deployment demonstration.
 
-### 2026-12-01 — Final model evaluation
+### Final model evaluation
 
 Completed Notebook 08 and the final held-out test evaluation
 of the frozen logistic regression model.
@@ -492,3 +492,26 @@ and no test-driven optimization was conducted.
 
 **Next steps:** Repository cleanup, final documentation
 and a decision regarding technical deployment demonstration.
+
+### Final model serialization
+
+Implemented `save_final_model.py` to reproducibly fit and
+serialize the frozen logistic regression pipeline using
+training data only.
+
+The serialized artifact includes feature engineering,
+preprocessing and the fitted classifier.
+
+Artifact: `models/final_logistic_regression.joblib`
+
+Verification:
+- Successful serialization and reload.
+- Exact prediction equivalence across 12,845 validation orders.
+- No changes to the frozen model configuration.
+- No additional test-set evaluation.
+
+The generated model artifact is excluded from Git and can
+be reproduced using `python save_final_model.py`.
+
+Serialization establishes technical inference reproducibility,
+not operational suitability or deployment approval.
