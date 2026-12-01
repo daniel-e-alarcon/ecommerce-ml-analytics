@@ -90,3 +90,8 @@ Save this as docs/v1_release_plan.md. Keep docs/project_progress.md as the execu
 **Immediate next action:** complete the bounded logistic regression C search, then document and commit the preliminary optimization experiments.
 
 Basis: project charter (29 Oct), modeling specification (16 Nov), Phase 5 implementation notes, methodological watchlist (24 Nov), and agreed release discussion (25 Nov). The precise retention threshold, subgroup choices and bootstrap design are implementation decisions still to be confirmed. No outstanding audit or test is represented as completed.
+
+**Status:** Historical release plan. Version 1 implementation
+and local verification completed on 1 December 2026.
+Public release pending. See `project_progress.md` for
+execution records and final outcomes.

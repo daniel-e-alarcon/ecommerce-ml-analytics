@@ -539,3 +539,39 @@ Added pytest and joblib as explicit dependencies and
 excluded pytest-generated cache files from Git.
 
 Status: Version 1 automated testing requirement completed.
+
+### 2026-12-01 — Repository cleanup and release preparation
+
+Completed the remaining repository cleanup following
+the final held-out test evaluation.
+
+Engineering changes:
+- Reused centralized evaluation functions in Notebooks 06 and 07.
+- Introduced independent preprocessing instances in historical
+  training scripts.
+- Anchored evaluation report paths to the repository directory.
+- Clarified historical and adopted SQL partition definitions.
+- Updated Git exclusions for generated datasets, model artifacts,
+  notebook checkpoints and test caches.
+
+Documentation:
+- Created the public-facing README covering the business problem,
+  methodology, final results, limitations and reproduction workflow.
+- Distinguished historical and final model configurations.
+- Documented dataset attribution and licensing conditions.
+
+Reproducibility:
+- Verified SQL dataset regeneration in the existing environment.
+- Restored the original analytical dataset to preserve row ordering.
+- Completed dependency consistency and automated test checks.
+
+Remaining limitations:
+- Clean-environment reproduction has not been independently verified.
+- Regenerated dataset ordering may affect tied-score selection.
+- Historical Git commits retain the derived dataset.
+
+No additional model development or test-driven optimization
+was performed.
+
+Status: Version 1 prepared for publication.
+Next action: GitHub publication.
