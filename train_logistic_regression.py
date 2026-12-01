@@ -1,6 +1,7 @@
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from model_evaluation import evaluate_model, save_metrics, print_metrics
+from sklearn.base import clone
 
 from split_data import load_partitions
 from preprocess_data import (
@@ -38,7 +39,7 @@ if __name__ == "__main__":
         # print(f"\nTraining: {model_name}")
 
         model = Pipeline([
-            ("preprocessing", preprocessing_pipeline),
+            ("preprocessing", clone(preprocessing_pipeline)),
             ("classifier", LogisticRegression(C=C, max_iter=1000))
         ])
 

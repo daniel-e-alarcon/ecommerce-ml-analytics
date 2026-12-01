@@ -1,5 +1,6 @@
 from xgboost import XGBClassifier
 from sklearn.pipeline import Pipeline
+from sklearn.base import clone
 
 from split_data import load_partitions
 from preprocess_data import preprocessing_pipeline, FEATURES
@@ -20,7 +21,7 @@ y_validation = validation["late_delivery"]
 name = "XGBoost"
 
 model = Pipeline([
-    ("preprocessing", preprocessing_pipeline),
+    ("preprocessing", clone(preprocessing_pipeline)),
     ("classifier", XGBClassifier(
         n_estimators=100,
         random_state=42,

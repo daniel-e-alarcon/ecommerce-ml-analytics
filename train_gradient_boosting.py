@@ -1,6 +1,7 @@
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.pipeline import Pipeline
 from itertools import product
+from sklearn.base import clone
 
 from split_data import load_partitions
 from preprocess_data import preprocessing_pipeline, FEATURES
@@ -51,7 +52,7 @@ for name, parameters in configurations.items():
     print(f"\n{name}")
 
     model = Pipeline([
-        ("preprocessing", preprocessing_pipeline),
+        ("preprocessing", clone(preprocessing_pipeline)),
         ("classifier", HistGradientBoostingClassifier(
             random_state=42,
             early_stopping=False,
